@@ -1,3 +1,4 @@
+import math
 import os
 import sys
 
@@ -17,7 +18,7 @@ _LEARNING_RATE = 0.1
 _ITERATIONS = 1000
 
 
-def main() -> None:
+def train() -> None:
     dataset_file = sys.argv[1] if len(sys.argv) > 1 else _DEFAULT_DATASET
 
     loader = CsvDatasetLoader(dataset_file)
@@ -51,12 +52,28 @@ def main() -> None:
         model.theta0, model.theta1, price_normalizer
     )
 
+    if not math.isfinite(theta0) or not math.isfinite(theta1):
+        print("Error: training diverged, values in the dataset are too large.", file=sys.stderr)
+        sys.exit(1)
+
     storage = ModelParameterStorage()
-    storage.save(_PARAMETERS_FILE, theta0, theta1)
+    try:
+        storage.save(_PARAMETERS_FILE, theta0, theta1)
+    except OSError as exc:
+        print(f"Error: cannot write '{_PARAMETERS_FILE}': {exc.strerror}", file=sys.stderr)
+        sys.exit(1)
 
     print(f"Training complete ({_ITERATIONS} iterations, lr={_LEARNING_RATE})")
     print(f"θ0 = {theta0:.6f}")
     print(f"θ1 = {theta1:.10f}")
+
+
+def main() -> None:
+    try:
+        train()
+    except KeyboardInterrupt:
+        print("\nTraining interrupted, parameters not saved.", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

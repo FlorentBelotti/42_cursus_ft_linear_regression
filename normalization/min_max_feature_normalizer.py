@@ -26,10 +26,6 @@ class MinMaxFeatureNormalizer:
         theta1_norm: float,
         price_normalizer: "MinMaxFeatureNormalizer",
     ) -> tuple[float, float]:
-        # In normalized space: y_norm = theta0_norm + theta1_norm * x_norm
-        # Expanding: y = y_min + (y_max-y_min)*theta0_norm
-        #                + (y_max-y_min)*theta1_norm/(x_max-x_min) * x
-        #                - (y_max-y_min)*theta1_norm*x_min/(x_max-x_min)
         price_range = price_normalizer.max_val - price_normalizer.min_val
         mileage_range = self._max - self._min
 

@@ -1,3 +1,6 @@
+import math
+
+
 class CsvDatasetLoader:
     def __init__(self, filepath: str) -> None:
         self._filepath = filepath
@@ -11,6 +14,10 @@ class CsvDatasetLoader:
             parts = line.split(",")
             if len(parts) != 2:
                 continue
-            mileages.append(float(parts[0].strip()))
-            prices.append(float(parts[1].strip()))
+            mileage = float(parts[0].strip())
+            price = float(parts[1].strip())
+            if not math.isfinite(mileage) or not math.isfinite(price):
+                raise ValueError("non-finite value")
+            mileages.append(mileage)
+            prices.append(price)
         return mileages, prices
