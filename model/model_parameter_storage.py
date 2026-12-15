@@ -1,4 +1,5 @@
 import json
+import math
 import os
 
 
@@ -12,4 +13,10 @@ class ModelParameterStorage:
             return 0.0, 0.0
         with open(filepath) as f:
             data = json.load(f)
-        return float(data["theta0"]), float(data["theta1"])
+        if not isinstance(data, dict) or "theta0" not in data or "theta1" not in data:
+            raise ValueError("missing theta0 or theta1")
+        theta0 = float(data["theta0"])
+        theta1 = float(data["theta1"])
+        if not math.isfinite(theta0) or not math.isfinite(theta1):
+            raise ValueError("theta0 and theta1 must be finite numbers")
+        return theta0, theta1
